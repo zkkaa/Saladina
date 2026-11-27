@@ -1,0 +1,28 @@
+
+:root{--p50:#f0fdf2;--p100:#ddf8e1;--p200:#c1f1c6;--p300:#8de79a;--p500:#39db4a;--f700:#165b29;--f800:#10441f;--f900:#0b2f16;
+--n900:#11211a;--n800:#25352c;--n600:#56675d;--n400:#8fa096;--n200:#d3ddd6;--n100:#e7eee9;--coral:#ff6868;
+--serif:'Playfair Display',Georgia,serif;--sans:'Nunito',system-ui,sans-serif;--pad:clamp(20px,8vw,120px);box-sizing:border-box;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}
+body{margin:0;background:#fff;color:var(--n900);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#fff;z-index:60}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}button{border:0;background:none;padding:0}
+p,h1,h2,h3{margin:0}.ico{display:block;flex:none}
+.wrap{max-width:1512px;margin:0 auto;padding:0 var(--pad)}
+/* tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font:800 14px/20px var(--sans);letter-spacing:.1px;padding:11px 22px;white-space:nowrap;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:scale(.97)}.btn.l{font-size:16px;padding:16px 30px}
+.btn.pri{background:var(--p500);color:var(--f900)}.btn.pri.l{box-shadow:0 10px 22px rgba(56,219,74,.4)}
+.btn.dark{background:var(--f900);color:#fff}.btn.out{background:#fff;border:1.5px solid var(--f700);color:var(--f700)}
+.btn.ghost{color:var(--n400);cursor:default}
+/* navbar */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;height:80px;background:#fff;border-bottom:1px solid var(--n100)}
+.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font:600 26px/32px var(--serif);color:var(--f900)}
+.logo i{width:40px;height:40px;border-radius:99px;background:var(--p500);display:grid;place-items:center;color:var(--f900)}
+.links{display:flex;gap:40px}.links a{display:flex;flex-direction:column;align-items:center;gap:6px;font:800 14px/20px var(--sans);letter-spacing:.1px;color:var(--n800)}
+.links a::after{content:"";width:18px;height:3px;border-radius:2px;background:transparent}.links a.on{color:var(--f700)}.links a.on::after{background:var(--p500)}
+.aksi{display:flex;align-items:center;gap:20px}.cart{position:relative;width:46px;height:46px;border-radius:99px;background:var(--p200);display:grid;place-items:center;color:var(--f900)}
+.staf{display:flex;align-items:center;gap:8px;font:800 14px var(--sans);color:var(--f700)}
+/* input rupiah */
+.rpf{position:relative}.rpf .rpx{position:absolute;left:16px;top:50%;transform:translateY(-50%);font:700 15px/20px var(--sans);color:var(--n600);pointer-events:none}.rpf .in{padding-left:46px}

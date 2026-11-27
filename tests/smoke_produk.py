@@ -1,0 +1,46 @@
+from playwright.sync_api import sync_playwright
+import os,pathlib
+URL=os.environ.get('SALADINA_URL') or (pathlib.Path(__file__).resolve().parent.parent/'index.html').as_uri()
+import base64
+PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1512,'height':982})
+    errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(URL); pg.wait_for_timeout(200)
+    pg.evaluate("sessionStorage.setItem('saladina-staf','1')")
+    pg.evaluate("location.hash='staf/produk'"); pg.wait_for_timeout(250)
+    print('chips',pg.locator('.pchip').all_inner_texts(),'| baris',pg.locator('.prt .r:not(.h)').count(),'| info',pg.inner_text('.prf span'),'| hal',pg.locator('.pgb').count())
+    print('harga baris1',pg.locator('.prt .r:not(.h) >> nth=0').inner_text().replace('\n',' | ')[:110])
+    pg.screenshot(path='staf_produk.png')
+    print('hal pagination (6 menu = 1 hal):',pg.locator('.pgb').count())
+    pg.click('[data-pr="f|nonaktif"]'); print('nonaktif',pg.locator('.prt .r:not(.h)').count())
+    pg.click('[data-pr="f|semua"]'); pg.fill('#pr-q','citrus'); print('cari',pg.locator('.prt .r:not(.h)').count(),pg.evaluate('document.activeElement.id')); pg.fill('#pr-q','')
+    # toggle citrus -> nonaktif, cek halaman customer
+    pg.click('[data-pr="tg|citrus"]'); pg.wait_for_timeout(100); print('toast',pg.inner_text('#toast span'),'| nonaktif kini',pg.locator('.pchip').nth(2).inner_text())
+    pg.evaluate("location.hash='menu'"); pg.wait_for_timeout(150); print('customer citrus',pg.locator('.mk:has-text("Citrus Boost") .tag').inner_text())
+    # tambah produk
+    pg.evaluate("location.hash='staf/produk'"); pg.wait_for_timeout(150); pg.click('[data-pr=add]'); print('modal',pg.inner_text('.mdl h3'))
+    pg.click('[data-pr=save]'); print('invalid',pg.locator('.mdl .fld.bad').count())
+    pg.fill('#pr-n','Salad Mangga Madu'); pg.fill('#pr-d','Mangga manis dengan madu'); pg.fill('#pr-p0','16000'); pg.fill('#pr-p1','21.000'); pg.fill('#pr-p2','Rp29000'); print('bad hilang',pg.locator('.mdl .fld.bad').count())
+    pg.set_input_files('#pr-file',files=[{'name':'x.gif','mimeType':'image/gif','buffer':PNG}]); print('format salah:',pg.inner_text('.ferr'))
+    pg.set_input_files('#pr-file',files=[{'name':'mangga.png','mimeType':'image/png','buffer':PNG}]); pg.wait_for_timeout(300); print('foto',pg.locator('.dz img').count(),'| nilai tetap',pg.input_value('#pr-n'),pg.input_value('#pr-p1'))
+    pg.screenshot(path='staf_produk_modal.png')
+    pg.click('[data-pr=save]'); pg.wait_for_timeout(200); print('toast',pg.inner_text('#toast span'),'| modal',pg.locator('.mdl').count(),'|',pg.inner_text('.prf span'),'| chip',pg.locator('.pchip').first.inner_text())
+    print('tersimpan',pg.evaluate("JSON.parse(localStorage.getItem('saladina-products')).prc.salad"+"manggamadu".replace('salad','')+"||JSON.parse(localStorage.getItem('saladina-products')).prc.saladmanggamadu"))
+    pg.evaluate("location.hash='menu'"); pg.wait_for_timeout(150); pg.click('.chip:has-text(\"Salad Buah\")'); pg.click('#more') if pg.locator('#more').count() else None
+    print('customer baru',pg.locator('.mk:has-text("Mangga Madu")').count(),pg.locator('.mk:has-text("Mangga Madu") b').inner_text(),'| foto dipakai',pg.locator('.mk:has-text("Mangga Madu") .ph').evaluate("e=>getComputedStyle(e).backgroundImage.slice(0,22)"))
+    pg.evaluate("location.hash='menu/saladmanggamadu'"); pg.wait_for_timeout(150); print('detail',pg.inner_text('.info h1'),pg.inner_text('#hg'),'| ukuran',pg.locator('.sz strong').all_inner_texts())
+    pg.evaluate("location.hash='beranda'"); pg.wait_for_timeout(150); print('beranda kartu baru',pg.locator('#trk .kc:has-text("Mangga Madu")').count())
+    # tambah ke keranjang pesanan baru lalu edit harga & hapus
+    pg.click('#trk .kc:has-text("Mangga Madu") [data-add]'); print('badge',pg.inner_text('#bd'))
+    pg.evaluate("location.hash='staf/produk'"); pg.wait_for_timeout(150); pg.click('[data-pr="pg|2"]'); pg.click('[data-pr="ed|saladmanggamadu"]'); print('edit',pg.inner_text('.mdl h3'),pg.input_value('#pr-n'),pg.input_value('#pr-p0'))
+    pg.fill('#pr-p0','17000'); pg.click('[data-pr=save]'); pg.wait_for_timeout(150)
+    pg.evaluate("location.hash='keranjang'"); pg.wait_for_timeout(150); print('harga keranjang',pg.inner_text('.rng .big b'))
+    pg.evaluate("location.hash='staf/produk'"); pg.wait_for_timeout(150); pg.click('[data-pr="pg|2"]'); pg.click('[data-pr="rm|saladmanggamadu"]'); print('popup hapus',pg.is_visible('.dlg')); pg.screenshot(path='staf_produk_hapus.png')
+    pg.click('[data-pr=dno]'); print('batal',pg.locator('.dlg').count()); pg.click('[data-pr="rm|saladmanggamadu"]'); pg.click('[data-pr=dyes]'); pg.wait_for_timeout(150)
+    print('setelah hapus',pg.inner_text('.prf span'),'| toast',pg.inner_text('#toast span'))
+    pg.evaluate("location.hash='keranjang'"); pg.wait_for_timeout(150); print('keranjang kosong',pg.locator('.emp').count(),'| badge',pg.locator('#bd').evaluate("e=>getComputedStyle(e).display"))
+    pg.reload(); pg.wait_for_timeout(300); pg.evaluate("location.hash='menu'"); pg.wait_for_timeout(150); print('reload: citrus',pg.locator('.mk:has-text("Citrus Boost") .tag').inner_text(),'| mangga madu',pg.locator('.mk:has-text("Mangga Madu")').count())
+    pg.evaluate("location.hash='staf/bahan'"); pg.wait_for_timeout(150); print('bahan',pg.inner_text('.tabs a.on'))
+    pg.evaluate("location.hash='staf/tambah'"); pg.wait_for_timeout(150); print('tambah pesanan chip menu',pg.locator('.cps .pchip').first.inner_text(),'| citrus dihilangkan',pg.locator('.cps .pchip:has-text("Citrus")').count())
+    print('errors',errs); b.close()

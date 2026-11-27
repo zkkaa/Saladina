@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saladina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/customer.css">
+<link rel="stylesheet" href="css/staf-layout.css">
+<link rel="stylesheet" href="css/staf-pesanan.css">
+<link rel="stylesheet" href="css/staf-produk.css">
+<link rel="stylesheet" href="css/staf-bahan.css">
+<link rel="stylesheet" href="css/staf-pengeluaran.css">
+<link rel="stylesheet" href="css/staf-laporan.css">
+<link rel="stylesheet" href="css/staf-profil.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="logo" data-go="beranda"><i id="lg"></i>Saladina</a>
+  <nav class="links" id="links"><a data-go="beranda">Beranda</a><a data-go="menu">Menu</a><a data-go="tentang">Tentang Kami</a></nav>
+  <div class="aksi"><button class="cart" data-go="keranjang" aria-label="Keranjang" id="bag"></button><a class="staf" data-go="staf" id="stf"></a><a class="btn pri" data-go="menu">Pesan Sekarang</a></div>
+</div></header>
+<main id="view"></main>
+<div id="toast"><i></i><span></span></div>
+<script src="js/core/icons.js"></script>
+<script src="js/photos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/db.js"></script>
+<script src="js/core/data.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/komponen.js"></script>
+<script src="js/customer/beranda.js"></script>
+<script src="js/customer/menu.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/customer/detail.js"></script>
+<script src="js/customer/custom.js"></script>
+<script src="js/customer/keranjang.js"></script>
+<script src="js/customer/pemesan.js"></script>
+<script src="js/customer/tentang.js"></script>
+<script src="js/customer/router.js"></script>
+<script src="js/main.js"></script>
+<script src="js/staf/login-dashboard.js"></script>
+<script src="js/staf/pesanan.js"></script>
+<script src="js/staf/produk.js"></script>
+<script src="js/staf/bahan.js"></script>
+<script src="js/staf/pengeluaran.js"></script>
+<script src="js/staf/laporan.js"></script>
+<script src="js/staf/profil.js"></script>
+</body>
+</html>
