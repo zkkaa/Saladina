@@ -27,7 +27,7 @@ if(id==='nt-dt'){S.dt.note=el.value;document.getElementById('nt-dtc').textConten
 else if(id==='nt-cu'){S.cu.note=el.value;document.getElementById('nt-cuc').textContent=el.value.length}
 else if(/^f-(nama|wa|email|alamat)$/.test(id)){S.f[id.slice(2)]=el.value;paint()}});
 document.addEventListener('change',e=>{if(e.target.id==='f-ok'){S.f.ok=e.target.checked;paint()}});
-function render(keep){const h=(location.hash||'#beranda').slice(1)||'beranda',[r,a]=h.split('/');if(r==='pemesan'&&!S.cart.length){location.hash='keranjang';return}if(!keep){S.rec=false;S.edn=-1;S.del=-1}document.getElementById('view').innerHTML=(SCREEN[r]||(()=>stub(r)))(a);
+function render(keep){const h=(location.hash||'#beranda').slice(1)||'beranda',[r,a]=h.split('/');if(r==='pemesan'&&!S.cart.length){location.hash='keranjang';return}if(!keep){S.rec=false;S.edn=-1;S.del=-1;S.sendErr=''}document.getElementById('view').innerHTML=(SCREEN[r]||(()=>stub(r)))(a);
  document.querySelectorAll('#links a').forEach(l=>l.classList.toggle('on',l.dataset.go===r||(r==='custom'&&l.dataset.go==='menu')));if(!keep){if(r==='tentang'&&a){const el=document.getElementById(a);el?el.scrollIntoView():scrollTo(0,0)}else scrollTo(0,0)}dots();updBadge();const en=document.getElementById('en');if(en&&keep)en.focus()}
 function grid(){const g=document.getElementById('grid');if(g)g.innerHTML=daftar().html;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.cat===S.cat))}
 function dots(){const t=document.getElementById('trk');if(!t)return;t.onscroll=()=>{const p=t.scrollLeft/Math.max(1,t.scrollWidth-t.clientWidth);const i=Math.min(4,Math.round(p*4));document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}}

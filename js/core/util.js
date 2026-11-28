@@ -24,8 +24,13 @@ const tot=()=>S.cart.reduce((a,x)=>a+ln(x)*x.qty,0),por=()=>S.cart.reduce((a,x)=
 const badgeN=()=>new Set(S.cart.map(x=>x.k==='c'?'custom':x.id)).size;
 function updBadge(){const b=document.getElementById('bd');if(!b)return;const n=badgeN();b.textContent=n;b.style.display=n?'grid':'none'}
 const OK='saladina-orders';
-const getO=()=>{try{const o=JSON.parse(localStorage.getItem(OK)||'[]');return Array.isArray(o)?o:[]}catch(e){return[]}};
-const allO=()=>{const a=getO();S.mem.forEach(o=>{if(!a.some(y=>y.kode===o.kode))a.push(o)});return a};
+const getO=()=>{if(DB.use('ord'))return DB.c.ord.slice();try{const o=JSON.parse(localStorage.getItem(OK)||'[]');return Array.isArray(o)?o:[]}catch(e){return[]}};
+const allO=()=>{if(DB.use('ord'))return DB.c.ord;const a=getO();S.mem.forEach(o=>{if(!a.some(y=>y.kode===o.kode))a.push(o)});return a};
+/* salinan pesanan di perangkat pelanggan (pelanggan tidak boleh membaca tabel pesanan) */
+const MK='saladina-pesanan-saya';
+const getMine=()=>{try{const a=JSON.parse(localStorage.getItem(MK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveMine=o=>{try{localStorage.setItem(MK,JSON.stringify([o,...getMine().filter(x=>x.kode!==o.kode)].slice(0,20)))}catch(e){}};
+const findO=k=>S.mem.find(o=>o.kode===k)||getMine().find(o=>o.kode===k)||allO().find(o=>o.kode===k);
 const bc=a=>`<nav class="bc">${a.map((x,i)=>{const [t,g]=x.split('|');return (i?ic('cr',14):'')+(g?`<a data-go="${g}">${t}</a>`:`<b>${t}</b>`)}).join('')}</nav>`;
 const stp=(k,q)=>`<div class="step"><button data-q="${k}|-1" aria-label="Kurangi">${ic('minus',18)}</button><b>${q}</b><button data-q="${k}|1" aria-label="Tambah">${ic('plus',18)}</button></div>`;
 const pvw=(fr,s)=>`<div class="pvw" style="width:${s}px;height:${s}px;font-size:${Math.round(s/(fr.length>2?3.4:2.4))}px">${fr.length?fr.map(n=>FE[n]).join(''):'🥗'}</div>`;
