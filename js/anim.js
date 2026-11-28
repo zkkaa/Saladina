@@ -160,9 +160,8 @@ function heroFx(v,base){
  box.innerHTML=F.map(f=>`<div class="fl" style="left:${f[1]}%;top:${f[2]}%;font-size:${f[3]}px"><span>${f[0]}</span></div>`).join('');
  const els=[...box.children];els.forEach(e=>hero.insertBefore(e,hin||null));
  G.from(els,{scale:0,opacity:0,duration:1.4,ease:'back.out(2)',delay:base+.9,stagger:.13});
- const qs=els.map((e,i)=>({x:G.quickTo(e,'x',{duration:1,ease:'power3.out'}),y:G.quickTo(e,'y',{duration:1,ease:'power3.out'}),d:F[i][4]}));
- els.forEach((e,i)=>FL.push(G.to(e.firstChild,{y:-16,rotation:i%2?9:-9,duration:F[i][5],ease:'sine.inOut',yoyo:true,repeat:-1,delay:i*.3})));
- if(FINE)hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;qs.forEach(q=>{q.x(-nx*q.d*2);q.y(-ny*q.d*2)})})}
+  els.forEach((e,i)=>FL.push(G.to(e.firstChild,{y:-16,rotation:i%2?9:-9,duration:F[i][5],ease:'sine.inOut',yoyo:true,repeat:-1,delay:i*.3})));
+}
 
 function animIn(base){
  T0=performance.now();
@@ -200,15 +199,50 @@ function needCurtain(a,b){
  if(x===y&&(x==='staf'||x==='tentang'))return x==='staf'&&(xa==='login'||ya==='login');
  return true}
 
+/* ---------- navbar: indikator meluncur, masuk bertahap, bayangan saat scroll, lencana membal ---------- */
+const nvi=document.createElement('i');nvi.id='nvi';$('#links').appendChild(nvi);G.set(nvi,{opacity:0});
+let nviOn=false,sbY=null,lastB=badgeN();
+function moveNav(anim){
+ const a=$('#links a.on');
+ if(!a||document.body.classList.contains('insf')){G.to(nvi,{opacity:0,duration:.3});nviOn=false;return}
+ const x=a.offsetLeft+a.offsetWidth/2-9;
+ if(!nviOn){G.set(nvi,{x});G.to(nvi,{opacity:1,duration:.6});nviOn=true}
+ else G.to(nvi,{x,opacity:1,duration:anim?.9:0,ease:'expo.out',overwrite:'auto'})}
+G.from('.nav .logo',{x:-30,opacity:0,duration:1.3,ease:'expo.out',clearProps:'transform,opacity'});
+G.from('#links a',{y:-16,opacity:0,duration:1.1,stagger:.1,ease:'expo.out',delay:.15,clearProps:'transform,opacity'});
+G.from('.nav .aksi>*',{y:-16,opacity:0,duration:1.1,stagger:.1,ease:'expo.out',delay:.3,clearProps:'transform,opacity'});
+addEventListener('scroll',()=>$('.nav').classList.toggle('sc',scrollY>10),{passive:true});
+addEventListener('resize',()=>moveNav(false));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>moveNav(false));
+const _ub=window.updBadge;
+window.updBadge=function(){_ub();const n=badgeN();
+ if(n>lastB){const b=$('#bd');if(b)G.fromTo(b,{scale:0},{scale:1,duration:1,ease:'elastic.out(1,.45)',clearProps:'transform'});
+  G.fromTo('#bag',{scale:1},{scale:1.18,duration:.18,yoyo:true,repeat:1,ease:'power2.out',clearProps:'transform'})}
+ lastB=n};
+
+/* ---------- sidebar staf: kotak aktif meluncur ---------- */
+function sidebarFx(entering){
+ const mn=$('.sfs .mn');if(!mn)return;
+ const on=mn.querySelector('.mi2.on'),p=document.createElement('i');p.id='sbp';mn.insertBefore(p,mn.firstChild);mn.classList.add('hp');
+ if(!on){G.set(p,{opacity:0,y:sbY==null?0:sbY,height:44});return}
+ const y=on.offsetTop;G.set(p,{height:on.offsetHeight,opacity:1});
+ if(sbY==null||entering)G.fromTo(p,{y:y-16,opacity:0},{y,opacity:1,duration:.9,ease:'expo.out'});
+ else G.fromTo(p,{y:sbY},{y,duration:.9,ease:'expo.out'});
+ sbY=y;
+ if(entering)G.from(mn.querySelectorAll('.mi2'),{x:-36,opacity:0,duration:1.1,stagger:.08,delay:.2,ease:'expo.out',clearProps:'transform,opacity'})}
+
 const _renderA=render;
 let cur=null,trans=false,pend=false;
 function doRender(keep,base){
- const had=!!$(OVL),hadDd=!!$('.ddm');
+ const had=!!$(OVL),hadDd=!!$('.ddm'),prev=cur;
  cur=location.hash||'#beranda';
  _renderA(keep);
- if(lenis)lenis.scrollTo(scrollY,{immediate:true,force:true});   /* samakan posisi Lenis dengan scroll bawaan */
+ if(lenis)lenis.scrollTo(scrollY,{immediate:true,force:true});
  post();
  if(!keep)animIn(base);
+ const ps=prev?seg(prev):[];
+ sidebarFx(!keep&&!(ps[0]==='staf'&&ps[1]!=='login'));
+ moveNav(!keep);
  if(!had)animOvl();
  if(!hadDd)animDd()}
 render=function(keep){
@@ -232,27 +266,7 @@ render=function(keep){
 if(typeof grid==='function'){const _g=grid;
  grid=function(){_g();const m=document.querySelectorAll('#grid .mk,#grid .kosong');
   if(m.length)G.from(m,{opacity:0,y:36,scale:.94,duration:.8,stagger:.09,ease:'expo.out',clearProps:'transform'})}}
-
-/* ---------- tombol magnetik + kursor cincin (hanya mouse) ---------- */
-if(FINE){
- let mag=null;
- const rel=b=>G.to(b,{x:0,y:0,duration:.9,ease:'elastic.out(1,.4)',overwrite:'auto',onComplete(){G.set(b,{clearProps:'transform'})}});
- document.addEventListener('pointermove',e=>{
-  if(document.body.classList.contains('insf')){if(mag){rel(mag);mag=null}return}
-  const b=e.target.closest&&e.target.closest('.btn.pri.l:not(.off),.btn.dark.l');
-  if(mag&&mag!==b)rel(mag);
-  mag=b||null;if(!b)return;
-  const r=b.getBoundingClientRect();
-  G.to(b,{x:(e.clientX-r.left-r.width/2)*.28,y:(e.clientY-r.top-r.height/2)*.4,duration:.6,ease:'power3.out',overwrite:'auto'})},{passive:true});
- const cur2=document.createElement('div');cur2.id='cur';document.body.appendChild(cur2);
- G.set(cur2,{xPercent:-50,yPercent:-50});
- const qx=G.quickTo(cur2,'x',{duration:.45,ease:'power3'}),qy=G.quickTo(cur2,'y',{duration:.45,ease:'power3'});
- addEventListener('pointermove',e=>{qx(e.clientX);qy(e.clientY);
-  cur2.style.opacity=document.body.classList.contains('insf')?0:1;
-  cur2.classList.toggle('hv',!!(e.target.closest&&e.target.closest('a,button,[data-go],[data-add],.mk,.kc,.fk,.kb,input,textarea,select,label')))},{passive:true});
- document.addEventListener('pointerleave',()=>{cur2.style.opacity=0});
-}
-
+  
 addEventListener('load',()=>ScrollTrigger.refresh());
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ScrollTrigger.refresh());
 render();
