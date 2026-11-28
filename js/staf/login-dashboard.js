@@ -1,6 +1,16 @@
 
 /* ===== PANEL STAF (desktop) — langkah 2: layout, login, dashboard, keluar ===== */
 const SF={u:'staf.saladina',p:'saladina123'};
+/* nama lengkap per akun: [nama lengkap, peran, nama singkat] */
+const AKUN={
+ 'staf.azka':['Muhammad Azka Fakhri Fairuz','Pengelola Toko','Azka'],
+ 'staf.rafli':['Rafli Adriana Saputra','Pengelola Toko','Rafli'],
+ 'staf.ihsan':['Muhammad Ihsan Farhan Maulana','Pengelola Toko','Ihsan'],
+ 'staf.shofa':['Shofa Nurjanah','Pengelola Toko','Shofa'],
+ 'staf.kevin':['Kevin Pratama Putra Hamdani','Pengelola Toko','Kevin'],
+ 'admin.saladina':['Ina Santina','Pemilik Usaha','Ina']};
+const sfWho=()=>{const u=(DB.use('auth')?DB.user:SF.u)||SF.u,a=AKUN[u],nama=a?a[0]:'Staf Saladina';
+ return{u,nama,peran:a?a[1]:'Pengelola Toko',pendek:a?a[2]:'Staf Saladina',ini:nama.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()}};
 const sfOn=()=>DB.use('auth')?DB.staf:(()=>{try{return sessionStorage.getItem('saladina-staf')==='1'}catch(e){return false}})();
 const wib=ms=>new Date(ms+7*36e5).toISOString().slice(0,10);
 const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -16,7 +26,7 @@ const sfLogin=()=>{const s=S.sf;return `<div class="sfl"><div class="card"><div 
 <a class="btn pri l" data-sa="login">Login</a><a class="btn ghost" data-go="beranda" style="cursor:pointer;color:var(--f700)">Kembali ke Website</a></div></div>${s.pop?`<div class="ovl"><div class="dlg"><div class="bani">${ic('x',28,2.5)}</div><h3>Login Gagal</h3><p>${s.pop}</p><div class="dr"><a class="btn red l" data-sa="retry">Coba Lagi</a></div></div></div>`:''}`};
 const sfShell=(act,body)=>{const w=allO().filter(o=>o.status==='menunggu').length;const M=[['dashboard','Dashboard','layout',''],['pesanan','Pesanan','clip',w],['produk','Kelola Produk','box',''],['pengeluaran','Pengeluaran','wallet',''],['laporan','Laporan','chart','']];
 return `<div class="sfs"><aside><div class="logo"><i>${ic('leaf',22)}</i>Saladina</div><div class="mn"><div class="ov" style="margin-bottom:8px">MENU UTAMA</div>${M.map(m=>`<a class="mi2${act===m[0]?' on':''}" data-go="staf${m[0]==='dashboard'?'':'/'+m[0]}">${ic(m[2],20)}${m[1]}${m[3]?`<b>${m[3]}</b>`:''}</a>`).join('')}</div>
-<div class="usr"><a class="uc${act==='profil'?' on':''}" data-go="staf/profil"><div class="av2">S</div><div><b>Staf Saladina</b><span>Pengelola Toko</span></div></a><a class="mi2" data-sa="out">${ic('out',20)}Keluar</a></div></aside>
+<div class="usr"><a class="uc${act==='profil'?' on':''}" data-go="staf/profil"><div class="av2">${sfWho().ini}</div><div><b>${esc(sfWho().pendek)}</b><span>${sfWho().peran}</span></div></a><a class="mi2" data-sa="out">${ic('out',20)}Keluar</a></div></aside>
 <main class="sfm">${body}</main></div>${S.sf.out?`<div class="ovl"><div class="dlg"><h3>Keluar dari panel staf?</h3><p>Kamu perlu login lagi untuk membuka panel staf.</p><div class="dr"><a class="btn out l" data-sa="outno">Batal</a><a class="btn dark l" data-sa="outyes">Ya, Keluar</a></div></div></div>`:''}`};
 Object.assign(P,{layout:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',box:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/>',chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'});
 const sfDash=()=>{const O=allO(),now=Date.now(),td=wib(now),yd=wib(now-864e5),sum=a=>a.reduce((x,o)=>x+o.total,0),inc=d=>sum(O.filter(o=>o.status==='selesai'&&wib(o.waktu)===d));
@@ -49,3 +59,4 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-sa]');if(!
  else if(k==='outyes'){try{sessionStorage.removeItem('saladina-staf')}catch(_){}s.out=false;(DB.use('auth')?DB.logout():Promise.resolve()).then(()=>{location.hash='staf/login'})}},true);
 document.addEventListener('focusin',e=>{if(e.target.id==='sf-u'){S.sf.ue=false;S.sf.pe=false;S.sf.err='';document.querySelectorAll('.sfl .fld').forEach(f=>f.classList.remove('bad'));const m=document.getElementById('sf-err');if(m)m.classList.remove('on')}});
 render();
+

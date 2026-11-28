@@ -32,8 +32,8 @@ const DB=(()=>{
   if(r.error){const e=r.error;if(isNet(e)){D.online=false;D.bar();throw e}if(e.status===400||/invalid login/i.test(e.message||''))return'cred';throw e}
   if(!await D.checkStaf()){await sb.auth.signOut();return'bukan'}
   try{await D.loadAll()}catch(e){D.staf=false;throw e}
-  D.touch(true);return'ok'};
- D.logout=async()=>{D.staf=false;D.c.exp=[];D.c.ord=[];lsDel(SESI_KEY);try{if(sb)await sb.auth.signOut()}catch(e){}};
+  D.user=email.split('@')[0];D.touch(true);return'ok'};
+ D.logout=async()=>{D.staf=false;D.user='';D.c.exp=[];D.c.ord=[];lsDel(SESI_KEY);try{if(sb)await sb.auth.signOut()}catch(e){}};
  /* ---------- sesi 6 jam tanpa aktivitas ---------- */
  const idle=()=>{const t=+lsGet(SESI_KEY)||0;return !t||Date.now()-t>SESI_MS};
  /* dipanggil tiap aktivitas pengguna: bila sudah lewat batas -> akhiri sesi; bila belum -> perbarui penanda (maks 1x/10 dtk) */
@@ -111,7 +111,7 @@ const DB=(()=>{
   if(!sb){D.online=false;D.err='Pustaka Supabase tidak termuat';D.ready=true;D.bar();return}
   try{sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&D.staf)D.expired()});
    const r=await sb.auth.getSession();if(r.error)throw r.error;
-   if(r.data.session){if(idle()){await sb.auth.signOut();lsDel(SESI_KEY);D.timeout=true}else await tmo((async()=>{if(await D.checkStaf())await D.loadAll();else await sb.auth.signOut()})(),8000)}
+   if(r.data.session){if(idle()){await sb.auth.signOut();lsDel(SESI_KEY);D.timeout=true}else await tmo((async()=>{if(await D.checkStaf()){D.user=((r.data.session.user||{}).email||'').split('@')[0];await D.loadAll()}else await sb.auth.signOut()})(),8000)}
   }catch(e){D.err=String((e&&e.message)||e);D.staf=false;D.c.exp=[];D.c.ord=[];if(isNet(e))D.online=false}
   D.ready=true;D.bar()};
  return D})();
@@ -122,3 +122,5 @@ if(DB.on){['pointerdown','click','keydown','input','wheel','touchstart','scroll'
  addEventListener('focus',DB.idleCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)DB.idleCheck()});setInterval(DB.idleCheck,60000);
  /* pesanan masuk: segarkan tiap DB.pollMs (30 dtk) selama staf login dan tab terlihat; juga saat tab kembali terlihat. Polling BUKAN aktivitas pengguna (tidak memperpanjang sesi 6 jam). */
  setInterval(DB.ordTick,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){DB.lastPoll=0;DB.ordTick()}})}
+
+ 

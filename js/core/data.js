@@ -9,4 +9,4 @@ const MENU=[
 {id:'semangka',n:'Salad Semangka Mint',d:'Semangka, melon, dan mint dengan perasan jeruk nipis.',h:13000,k:'Salad Buah',g:'g5',habis:1}];
 
 /* kontak toko (mitra Saladina): wa = format wa.me tanpa +, tampil = untuk ditampilkan */
-const TOKO={wa:'6287873291759',tampil:'+62 878-7329-1759'};
+const TOKO={wa:'6282127183949',tampil:'+62 821-2718-3949',alamat:'Lingkungan Pasirangin RT002/RW009, Kertasari, Kec. Ciamis, Kab. Ciamis, Jawa Barat 45377'};
